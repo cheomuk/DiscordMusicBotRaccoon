@@ -2,24 +2,23 @@
 from discord.ext import commands
 
 class MusicControls(discord.ui.View):
-    def __init__(self, bot, music_cog):
+    def __init__(self, bot):
         super().__init__(timeout=None)
         self.bot = bot
-        self.music_cog = music_cog
         self.message = None
 
-    async def update_ui(self, title: str = None):
-        """UI를 현재 재생 중인 음악의 제목과 썸네일로 업데이트"""
+    async def update_ui(self, guild: discord.Guild, title: str = None):
+        """UI를 현재 재생 중인 음악의 제목으로 업데이트"""
+        # 패널은 봇 전용 채널에 하나뿐이다. 다른 서버의 곡은 표시하지 않는다.
+        if self.message is None or self.message.guild != guild:
+            return
+
         embed = discord.Embed(
             title=title if title else "현재 재생 중인 곡이 없습니다.",
             color=discord.Color.blue()
         )
 
-        if self.message:
-            await self.message.edit(embed=embed, view=self)
-        else:
-            channel = self.bot.get_channel(self.music_cog.channel_id)
-            self.message = await channel.send(embed=embed, view=self)
+        await self.message.edit(embed=embed, view=self)
 
     async def send_initial_ui(self, channel):
         """초기 UI 전송"""
