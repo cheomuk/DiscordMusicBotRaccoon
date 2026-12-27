@@ -1,6 +1,6 @@
 .git
-.env*
 secrets/
-dico_token.py
-*cookies*.txt
-__pycache__/
+**/.env*
+**/dico_token.py
+**/*cookies*.txt
+**/__pycache__/

@@ -13,26 +13,26 @@
 - 퇴장 : >x
 - 재생 : >p (Playlist 목록 추가 가능)
 - 볼륨 조절 : >v 0 ~ 100
-- 일시 중지 : >ps 혹은 Pause 버튼
-- 다시 재생 : >rs 혹은 Resume 버튼
-- 이전 재생 : >b 혹은 Back 버튼
+- 일시 중지 : >ps 혹은 일시 정지 버튼
+- 다시 재생 : >rs 혹은 재생 버튼
+- 이전 재생 : >b 혹은 이전 재생 버튼
 - 예약 취소 : >e int
 - 순서 변경 : >m int int (현재 위치, 이동할 위치)
-- 셔플 : >sh 혹은 Shuffle 버튼
+- 셔플 : >sh 혹은 셔플 버튼
 - 재생 목록 : >pl 혹은 Playlist 버튼
-- 스킵 : >s 혹은 Skip 버튼
-- 반복 : >r 혹은 Repeat 버튼
+- 스킵 : >s 혹은 스킵 버튼
+- 반복 : >r 혹은 반복 재생 버튼
 - 도움말 : >h 혹은 Help 버튼
 
 ### 실행 방법
-Docker 와 Docker Compose 가 필요합니다. 집 서버와 클라우드는 `.env` 만 다르고 명령은 같습니다.
+Docker 와 Docker Compose 가 필요합니다. 집 서버와 클라우드는 `.env` 만 다르고 명령은 같습니다. 모든 명령은 프로젝트 최상위 폴더에서 실행합니다.
 
 **1. 환경 파일 만들기**
 
 | 실행 위치 | 명령 |
 |---|---|
-| 집 서버 | `cp .env.home.example .env` |
-| 클라우드 (Linux) | `cp .env.cloud.example .env && mkdir -p secrets` |
+| 집 서버 | `cp deploy/.env.home.example .env` |
+| 클라우드 (Linux) | `cp deploy/.env.cloud.example .env && mkdir -p secrets` |
 
 `.env` 에 다음 값을 채웁니다.
 - `DISCORD_TOKEN` : Discord Developer 에서 발급받은 봇 토큰. Developer Portal 에서 Message Content Intent 도 켜야 합니다.
@@ -47,6 +47,8 @@ docker compose up -d --build
 docker compose logs -f
 ```
 설정값이 잘못되면 봇이 재시작을 반복합니다. 이때는 로그에 나온 안내에 따라 `.env` 를 고친 뒤 다시 실행하세요.
+
+> 예전에 만든 클라우드용 `.env` 를 계속 쓴다면 `COMPOSE_FILE` 을 `compose.yaml:deploy/compose.cloud.yaml` 로 바꿔야 합니다.
 
 ### 두 곳에서 동시에 실행할 때
 같은 토큰으로 동시에 켜면 명령 하나에 봇 두 개가 반응합니다. Discord Developer 에서 봇을 두 개 만들고, 두 `.env` 의 토큰, 채널, 접두사를 모두 다르게 지정하세요. 한 번에 한 곳에서만 켠다면 같은 토큰을 써도 됩니다.
@@ -67,6 +69,26 @@ docker compose up -d
 
 ### 알려진 문제
 [#1](https://github.com/cheomuk/DiscordMusicBotRaccoon/issues/1) 에서 단계별로 고치고 있습니다.
-- 반복, 이전 재생, 셔플, 예약 취소가 정상적으로 동작하지 않습니다.
-- 여러 Discord 서버에서 함께 쓰면 재생 목록이 섞입니다. 봇 하나는 서버 한 곳에서만 사용하세요.
-- 대기 중인 곡마다 메모리를 사용합니다. 클라우드는 메모리를 768MB 로 제한하므로, 20곡 이상 쌓아 두지 않는 것이 좋습니다.
+- 재생 패널과 버튼은 `BOT_CHANNEL_ID` 채널에만 표시됩니다. 재생 목록은 Discord 서버마다 따로 관리되므로, 다른 서버에서는 명령어로 사용할 수 있습니다.
+- 마지막 곡은 스킵할 수 없습니다. 재생을 끝내려면 `>x` 를 사용하세요.
+- 재생 목록 링크(`list=` 가 포함된 링크)는 지원하지 않습니다.
+
+### 디렉터리 구조
+```
+raccoon/              봇 코드 (python -m raccoon 으로 실행)
+├── __main__.py       시작 지점
+├── config.py         환경 변수 읽기
+├── cogs/             Discord 명령어와 봇 전용 채널
+├── player/           대기열, 서버별 재생, YouTube 음원 추출
+└── ui/               재생 패널과 버튼
+deploy/               Dockerfile, 클라우드용 Compose 설정, .env 예시
+tests/                자동 테스트
+compose.yaml          공통 Compose 설정
+```
+
+### 테스트
+Discord 나 YouTube 에 접속하지 않고 대기열과 재생 순서를 검사합니다. `.env` 파일이 있어야 실행됩니다.
+```
+docker compose build
+docker compose run --rm -v ./tests:/app/tests:ro bot python -m unittest
+```

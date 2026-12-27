@@ -1,11 +1,11 @@
 ﻿import asyncio
 import discord
 
-from BotChannel import BotChannel
 from discord.ext import commands
-from config import CHANNEL_ID, COMMAND_PREFIX, TOKEN
-from MusicOptions import Music
-from MusicControls import MusicControls
+from raccoon.cogs.bot_channel import BotChannel
+from raccoon.cogs.music import Music
+from raccoon.config import CHANNEL_ID, COMMAND_PREFIX, TOKEN
+from raccoon.ui.music_controls import MusicControls
 
 intents = discord.Intents.default()
 intents.message_content = True
@@ -30,15 +30,10 @@ async def on_ready():
 async def main():
     discord.utils.setup_logging()
     async with bot:
-        music_cog = Music(bot)
-        await bot.add_cog(music_cog)
-
-        music_controls = MusicControls(bot, music_cog)
-        await bot.add_cog(BotChannel(bot, music_controls))
+        await bot.add_cog(Music(bot))
+        await bot.add_cog(BotChannel(bot, MusicControls(bot)))
 
         await bot.start(TOKEN)
 
-asyncio.run(main())
-
-
-
+if __name__ == '__main__':
+    asyncio.run(main())

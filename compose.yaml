@@ -1,7 +1,9 @@
 # 공통 설정. 집 서버는 이 파일만 사용한다.
 services:
   bot:
-    build: .
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
     env_file: .env
     init: true
     restart: unless-stopped
