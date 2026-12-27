@@ -1,0 +1,7 @@
+# 클라우드 전용 추가 설정. .env 의 COMPOSE_FILE 로 compose.yaml 과 합쳐진다.
+services:
+  bot:
+    # 작은 VM 에서 봇이 메모리를 모두 써 서버까지 멈추는 것을 막는다.
+    mem_limit: 768m
+    volumes:
+      - ./secrets:/app/secrets:ro

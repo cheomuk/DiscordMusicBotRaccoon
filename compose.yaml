@@ -1,0 +1,12 @@
+# 공통 설정. 집 서버는 이 파일만 사용한다.
+services:
+  bot:
+    build: .
+    env_file: .env
+    init: true
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
