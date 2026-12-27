@@ -1,0 +1,4 @@
+# voice: Discord 음성 암호화(DAVE)에 필요한 davey 포함
+discord.py[voice]>=2.7.1
+# default, deno: YouTube 추출에 필요한 스크립트와 JS 런타임 포함
+yt-dlp[default,deno]>=2026.12.12

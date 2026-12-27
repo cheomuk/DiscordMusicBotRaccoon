@@ -2,6 +2,8 @@
 import discord
 import yt_dlp as youtube_dl
 
+from config import COOKIE_FILE
+
 # youtube 음악과 로컬 음악의 재생을 구별하기 위한 클래스 작성.
 class YTDLSource(discord.PCMVolumeTransformer):
     def __init__(self, source, *, data, volume=0.5):
@@ -25,8 +27,6 @@ class YTDLSource(discord.PCMVolumeTransformer):
         return cls(discord.FFmpegPCMAudio(filename, **ffmpeg_options), data=data)
     
     
-youtube_dl.utils.bug_reports_message = lambda: ''
-
 ytdl_format_options = {
     'format': 'bestaudio/best',
     'outtmpl': '%(title)s.%(ext)s',
@@ -39,10 +39,11 @@ ytdl_format_options = {
     'no_warnings': True,
     'default_search': 'auto',
     'source_address': '0.0.0.0',  # ipv6 사용 중이라면 필요 없을 수 있습니다.
+    'cookiefile': COOKIE_FILE,
 }
 
 ffmpeg_options = {
-    'before_options': '-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5 -reconnect_at_eof 1',
+    'before_options': '-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5',
     'options': '-vn -b:a 192k',
 }
 

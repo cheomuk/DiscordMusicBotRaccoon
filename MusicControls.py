@@ -1,6 +1,5 @@
 ﻿import discord
 from discord.ext import commands
-from dico_token import ID
 
 class MusicControls(discord.ui.View):
     def __init__(self, bot, music_cog):

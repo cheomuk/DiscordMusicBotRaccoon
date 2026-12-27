@@ -1,5 +1,6 @@
 ﻿import discord
 from discord.ext import commands
+from config import COMMAND_PREFIX
 from YTDLSource import YTDLSource
 import random
 
@@ -271,21 +272,21 @@ class Music(commands.Cog):
     @commands.command(name='h')
     async def help_command(self, ctx):
         """ 명령어 목록을 표시합니다. """
-        help_text = """
+        help_text = f"""
         **명령어 목록:**
-        > `>p <url>`: 유튜브 링크를 재생합니다.
-        > `>j`: 봇을 음성 채널에 참여시킵니다.
-        > `>b`: 이전 음악으로 돌아갑니다.
-        > `>ps`: 음악을 일시정지합니다.
-        > `>rs`: 음악 재생을 재개합니다.
-        > `>s`: 현재 곡을 스킵합니다.
-        > `>r`: 반복 재생 모드를 전환합니다.
-        > `>e <Playlist 번호>`: Playlist 내 음악을 삭제합니다.
-        > `>m <현재 Playlist 번호> <옮기고 싶은 순서 번호>`: 원하는 순번으로 이동시킵니다.
-        > `>sh`: 플레이리스트를 셔플합니다.
-        > `>pl`: 현재 플레이리스트를 보여줍니다.
-        > `>v 0~100`: 볼륨을 조절합니다.
-        > `>x`: 음성 채널에서 봇을 나가게 합니다.
+        > `{COMMAND_PREFIX}p <url>`: 유튜브 링크를 재생합니다.
+        > `{COMMAND_PREFIX}j`: 봇을 음성 채널에 참여시킵니다.
+        > `{COMMAND_PREFIX}b`: 이전 음악으로 돌아갑니다.
+        > `{COMMAND_PREFIX}ps`: 음악을 일시정지합니다.
+        > `{COMMAND_PREFIX}rs`: 음악 재생을 재개합니다.
+        > `{COMMAND_PREFIX}s`: 현재 곡을 스킵합니다.
+        > `{COMMAND_PREFIX}r`: 반복 재생 모드를 전환합니다.
+        > `{COMMAND_PREFIX}e <Playlist 번호>`: Playlist 내 음악을 삭제합니다.
+        > `{COMMAND_PREFIX}m <현재 Playlist 번호> <옮기고 싶은 순서 번호>`: 원하는 순번으로 이동시킵니다.
+        > `{COMMAND_PREFIX}sh`: 플레이리스트를 셔플합니다.
+        > `{COMMAND_PREFIX}pl`: 현재 플레이리스트를 보여줍니다.
+        > `{COMMAND_PREFIX}v 0~100`: 볼륨을 조절합니다.
+        > `{COMMAND_PREFIX}x`: 음성 채널에서 봇을 나가게 합니다.
         """
         await ctx.send(help_text, delete_after=30)
 
