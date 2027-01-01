@@ -8,6 +8,7 @@ class Track:
     url: str
     stream_url: str | None = None  # 시간이 지나면 만료되므로 재생 직전에 확인한다.
     stream_fetched_at: float = 0.0
+    stream_available_at: float = 0.0  # 이 시각(Unix 시간) 전에는 YouTube 가 403 으로 거부한다.
 
 
 class TrackQueue:

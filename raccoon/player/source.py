@@ -35,15 +35,21 @@ async def fetch_track(query: str) -> Track:
         url=data.get('webpage_url') or query,
         stream_url=data['url'],
         stream_fetched_at=time.monotonic(),
+        stream_available_at=data.get('available_at') or 0,
     )
 
 
 async def fetch_stream_url(track: Track) -> str:
-    """재생할 스트림 주소를 돌려준다. 받아 둔 주소가 오래됐으면 새로 가져온다."""
+    """재생할 스트림 주소를 돌려준다.
+
+    받아 둔 주소가 오래됐으면 새로 가져오고, 아직 열리지 않은 주소면 열릴 때까지 기다린다.
+    """
     if track.stream_url is None or time.monotonic() - track.stream_fetched_at > STREAM_URL_TTL:
         data = await _extract(track.url)
         track.stream_url = data['url']
         track.stream_fetched_at = time.monotonic()
+        track.stream_available_at = data.get('available_at') or 0
+    await asyncio.sleep(max(0, track.stream_available_at - time.time()))
     return track.stream_url
 
 
