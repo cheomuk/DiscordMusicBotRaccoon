@@ -247,6 +247,16 @@ class GuildPlayerTest(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(url, "new" if requests else "old")
                 self.assertEqual(len(self.extracted), requests)
 
+    async def test_waits_until_stream_url_is_available(self):
+        for cached in (True, False):
+            with self.subTest(cached=cached):
+                available_at = time.time() + 0.3
+                extracted = {"url": "new", "available_at": available_at}
+                track = Track("A", "page", "old" if cached else None, time.monotonic(), available_at if cached else 0)
+                with mock.patch.object(source, "_extract", mock.AsyncMock(return_value=extracted)):
+                    await source.fetch_stream_url(track)
+                self.assertGreaterEqual(time.time(), available_at - 0.02)
+
     async def test_kicked_from_voice_clears_queue(self):
         player, voice, channel = self.make_player()
         self.add(player, channel, "A:500", "B:3")
